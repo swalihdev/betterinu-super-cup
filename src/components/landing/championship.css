@@ -120,9 +120,11 @@
 }
 
 .championship-cta {
+  --championship-cta-clearance: max(19px, calc(env(safe-area-inset-bottom) + 12px));
   position: absolute;
   z-index: 5;
-  inset-block-end: max(19px, calc(env(safe-area-inset-bottom) + 12px));
+  inset-block-end: var(--championship-cta-clearance);
+  inset-block-end: max(var(--championship-cta-clearance), calc(100% - 100svh + var(--championship-cta-clearance)));
   inset-inline-start: 50%;
   translate: -50% 0;
   display: inline-flex;

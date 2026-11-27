@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
-import { BarChart3, CalendarDays, DoorOpen, Ellipsis, House, Shield, ShieldCheck } from 'lucide-react';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigationType } from 'react-router-dom';
+import { ArrowLeft, BarChart3, CalendarDays, DoorOpen, Ellipsis, House, Shield, ShieldCheck } from 'lucide-react';
 import { NotificationCenter } from '../features/notifications/NotificationCenter';
+import { offsideOraclesClubId } from '../features/teams/officialCrests';
 import { useArenaViewport } from '../hooks/useArenaViewport';
 import '../arena.css';
 import '../pages/public/tournament-home.css';
@@ -81,13 +82,18 @@ function PublicOverflow() {
   );
 }
 
-function PublicHeader({ page }) {
+function PublicHeader({ page, showLeagueBack }) {
   return (
     <header className="league-public-header">
       <div className="league-public-header-inner">
-        <Link to="/public" className="league-public-brand" aria-label="Betterinu Football League home">
-          <img src="/assets/betterinu-league-logo.webp" width="900" height="524" alt="" />
-        </Link>
+        <div className="league-public-header-start">
+          <Link to="/public" className="league-public-brand" aria-label="Betterinu Football League home">
+            <img src="/assets/betterinu-league-logo.webp" width="900" height="524" alt="" />
+          </Link>
+          {showLeagueBack && <Link to="/public" className="league-public-back">
+            <ArrowLeft size={16} aria-hidden="true" /> Back to League
+          </Link>}
+        </div>
         <PublicNavigation page={page} />
         <div className="league-public-header-actions">
           <span className="league-public-season">Season <strong>2026/27</strong></span>
@@ -100,18 +106,25 @@ function PublicHeader({ page }) {
 }
 
 export function PublicLayout() {
-  const { pathname } = useLocation();
-  const page = pathname.split('/')[2];
+  const { pathname, hash, key } = useLocation();
+  const navigationType = useNavigationType();
+  const [, , page, clubId] = pathname.split('/');
   const lightPage = !page || page === 'fixtures' || page === 'standings';
   const layoutClass = ['arena', 'arena-public-shell', lightPage && 'arena-home-layout', page === 'fixtures' && 'arena-fixtures-layout']
     .filter(Boolean).join(' ');
   useArenaViewport();
 
+  useEffect(() => {
+    if (pathname.replace(/\/$/, '') !== '/public' || hash !== '#clubs' || navigationType === 'POP') return;
+    const frame = requestAnimationFrame(() => document.getElementById('clubs')?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash, key, navigationType]);
+
   return (
     <div className={layoutClass}>
       <ScrollRestoration />
       <a className="arena-skip" href="#arena-content">Skip to content</a>
-      <PublicHeader page={page} />
+      <PublicHeader page={page} showLeagueBack={page === 'teams' && clubId === offsideOraclesClubId} />
       <main id="arena-content" tabIndex={-1} className="arena-content">
         <div key={pathname} className="arena-route"><Outlet /></div>
       </main>

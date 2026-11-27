@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
@@ -6,15 +6,18 @@ import { ArenaState } from '../../components/shared/ArenaUI';
 import { PlayerProfileModal } from '../../features/players/PlayerProfileModal';
 import { ClubProfile } from '../../features/teams/ClubProfile';
 import { DarkHorseClub } from '../../features/teams/DarkHorseClub';
-import { darkHorseClubId } from '../../features/teams/officialCrests';
+import { darkHorseClubId, offsideOraclesClubId } from '../../features/teams/officialCrests';
 import { matchesApi } from '../../services/api/matches.api';
 import { playersApi } from '../../services/api/players.api';
 import { standingsApi } from '../../services/api/standings.api';
 import { teamsApi } from '../../services/api/teams.api';
 
+const OffsideOraclesClub = lazy(() => import('../../features/teams/OffsideOraclesClub'));
+
 export function ClubPage() {
   const { teamId } = useParams();
   const isDarkHorse = teamId === darkHorseClubId;
+  const isOffsideOracles = teamId === offsideOraclesClubId;
   const [selectedId, setSelectedId] = useState(null);
 
   const teams = useQuery({ queryKey: ['teams'], queryFn: teamsApi.getTeams, refetchInterval: 4000 });
@@ -29,13 +32,13 @@ export function ClubPage() {
     queryKey: ['matches', 'club', teamId],
     queryFn: () => matchesApi.getMatches({ teamId }),
     enabled: Boolean(club),
-    refetchInterval: isDarkHorse ? 5000 : false,
+    refetchInterval: isDarkHorse || isOffsideOracles ? 5000 : false,
   });
   const standings = useQuery({
     queryKey: ['standings'],
     queryFn: standingsApi.getStandings,
     enabled: Boolean(club),
-    refetchInterval: isDarkHorse ? 5000 : false,
+    refetchInterval: isDarkHorse || isOffsideOracles ? 5000 : false,
   });
 
   const player = roster.data?.find((member) => member.id === selectedId);
@@ -67,16 +70,26 @@ export function ClubPage() {
     );
   }
 
+  if (club && isOffsideOracles) {
+    return (
+      <Suspense fallback={<ArenaState>Loading club experience…</ArenaState>}>
+        <OffsideOraclesClub club={club} roster={roster} standings={standings} matches={matches}
+          onSelectPlayer={(member) => setSelectedId(member.id)} />
+        {playerProfile}
+      </Suspense>
+    );
+  }
+
   let content;
   if (teams.isError || (club && roster.isError)) {
     const retry = teams.isError ? teams.refetch : roster.refetch;
     content = <ArenaState error onRetry={retry}>Club information could not be loaded.</ArenaState>;
-  } else if (teams.isPending || (club && roster.isPending)) {
+  } else if (teams.isPending) {
     content = <ArenaState>Loading club information…</ArenaState>;
   } else if (!club) {
     content = <ArenaState>This club could not be found.</ArenaState>;
   } else {
-    content = <ClubProfile club={club} players={roster.data || []} standings={standings.data || []}
+    content = <ClubProfile club={club} players={roster.data || []} rosterLoading={roster.isPending} standings={standings.data || []}
       matches={matches.data || []} matchState={matches.isPending ? 'loading' : matches.isError ? 'error' : 'ready'}
       onSelectPlayer={(member) => setSelectedId(member.id)} dedicated />;
   }

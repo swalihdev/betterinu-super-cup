@@ -7,7 +7,7 @@ import { formatKickoff, isLiveMatch, MatchStatus, MatchSummary } from '../../com
 import { ModalDialog } from '../../components/ui/ModalDialog';
 import { FeaturedMatchBanner } from '../../features/matches/FeaturedMatchBanner';
 import { getFixtureClubVisuals } from '../../features/matches/fixtureClubVisuals';
-import { compareKickoffs, selectUpcomingFixtures } from '../../features/matches/publicFixtures';
+import { compareKickoffs, groupScheduledFixtures } from '../../features/matches/publicFixtures';
 import { matchesApi } from '../../services/api/matches.api';
 import './fixtures.css';
 
@@ -125,11 +125,11 @@ export function FixturesPage() {
   const [showOtherMatches, setShowOtherMatches] = useState(false);
   const matchQuery = useQuery({ queryKey: ['matches'], queryFn: matchesApi.getMatches, refetchInterval: 3000 });
   const { data: matches = [], dataUpdatedAt } = matchQuery;
-  const scheduled = selectUpcomingFixtures(matches, Math.max(dataUpdatedAt, Date.now()));
-  const [featured, ...upcoming] = scheduled;
+  const { upcoming: scheduled, awaitingKickoff } = groupScheduledFixtures(matches, Math.max(dataUpdatedAt, Date.now()));
+  const [nextScheduled, ...upcoming] = scheduled;
+  const featured = nextScheduled ?? awaitingKickoff[0];
   const results = matches.filter((match) => match.status === 'completed').sort((a, b) => compareKickoffs(b, a));
-  const upcomingIds = new Set(scheduled.map((match) => match.id));
-  const otherMatches = matches.filter((match) => match.status !== 'completed' && !upcomingIds.has(match.id)).sort(compareKickoffs);
+  const otherMatches = matches.filter((match) => match.status !== 'completed' && match.status !== 'scheduled').sort(compareKickoffs);
   const selectedMatch = matches.find((match) => match.id === selectedMatchId);
   const initialError = matchQuery.isError && !matchQuery.data;
   const ready = !matchQuery.isPending && !initialError;
@@ -172,9 +172,17 @@ export function FixturesPage() {
             )}
           </div>
           <div id="fixture-panel-upcoming" role="tabpanel" aria-labelledby="fixture-tab-upcoming" hidden={tab !== 'upcoming'}>
-            {tab === 'upcoming' && featured && (
-              upcoming.length ? <FixtureList matches={upcoming} onSelect={setSelectedMatchId} /> :
-                <ArenaState>No additional matches scheduled.</ArenaState>
+            {tab === 'upcoming' && (
+              <>
+                {upcoming.length > 0 && <FixtureList matches={upcoming} onSelect={setSelectedMatchId} />}
+                {nextScheduled && !upcoming.length && !awaitingKickoff.length && <ArenaState>No additional matches scheduled.</ArenaState>}
+                {awaitingKickoff.length > 0 && (
+                  <section className="mt-4" aria-labelledby="fixture-awaiting-kickoff">
+                    <h2 className="mb-2 text-sm font-bold" id="fixture-awaiting-kickoff">Awaiting kickoff</h2>
+                    <FixtureList matches={awaitingKickoff} onSelect={setSelectedMatchId} />
+                  </section>
+                )}
+              </>
             )}
           </div>
           <div id="fixture-panel-results" role="tabpanel" aria-labelledby="fixture-tab-results" hidden={tab !== 'results'}>

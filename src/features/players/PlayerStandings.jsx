@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, ArrowRightLeft, Goal, UserRound } from 'lucide-react';
+import { ArrowRight, ArrowRightLeft, Goal } from 'lucide-react';
 import { ArenaState, ClubCrest } from '../../components/shared/ArenaUI';
-import { cloudinaryService } from '../../services/cloudinary/cloudinary.service';
+import { PlayerPhoto } from './PlayerPhoto';
+import { getPlayerCardTheme } from './playerCardTheme';
 import { countAssistsByPlayer } from '../../utils/tournamentRules';
 import { officialCrests } from '../teams/officialCrests';
 
@@ -67,14 +68,9 @@ function CategoryTabs({ category, onChange }) {
 }
 
 function PlayerPortrait({ player, featured = false }) {
-  const [failed, setFailed] = useState(null);
-  const url = cloudinaryService.getOptimizedPortraitUrl(player.photo_url, featured ? {} : { width: 120, height: 144 });
   return (
-    <span className="player-stat-photo" data-featured={featured}>
-      {url && url !== failed ? (
-        <img src={url} alt={featured ? `${player.name} portrait` : ''} loading={featured ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(url)} />
-      ) : <UserRound size={featured ? 56 : 20} aria-hidden="true" />}
-    </span>
+    <PlayerPhoto source={player.photo_url} className={featured ? 'player-stat-photo player-stat-photo--featured' : 'player-stat-photo'}
+      small={!featured} loading={featured ? 'eager' : 'lazy'} />
   );
 }
 
@@ -93,7 +89,7 @@ function FeaturedPlayer({ entry, category, tied, onSelect }) {
   const { player, total } = entry;
   return (
     <button
-      type="button" className="player-feature" aria-haspopup="dialog" data-club={player.team?.short_code}
+      type="button" className="player-feature" aria-haspopup="dialog" data-club={getPlayerCardTheme(player.team_id || player.team?.id)}
       onClick={() => onSelect(player.id)}
     >
       <span className="player-feature-info">

@@ -404,8 +404,8 @@ export function calculatePlayerProfileMetrics(
 /**
  * Maps a team's allocated squad players into the 5 pitch coordinates of a selected formation.
  */
-export function mapSquadToFormationSlots(squad = [], formationKey = '1-2-1') {
-  const formation = TACTICAL_FORMATIONS[formationKey] || TACTICAL_FORMATIONS['1-2-1'];
+export function mapSquadToFormationSlots(squad = [], formationKey = '1-2-1', formations = TACTICAL_FORMATIONS) {
+  const formation = formations[formationKey] || Object.values(formations)[0];
   const usedPlayerIds = new Set();
 
   // Exclude non-player supporters from on-pitch formation slots

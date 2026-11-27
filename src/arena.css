@@ -796,14 +796,12 @@
   background: #23352a;
   color: #d1e3f5;
 }
-.game-plan-portrait img {
+.game-plan-portrait .game-plan-player-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  object-fit: cover;
-  object-position: 50% 28%;
 }
 .game-plan-player[aria-pressed="true"] .game-plan-portrait,
 .game-plan-player:hover .game-plan-portrait { border-color: #c4ff45; }
@@ -879,7 +877,7 @@
 
 .player-sheet { --arena-line: #394460; --arena-base: #202023; --arena-text: #f5f7ff; }
 .player-sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 16px; border-bottom: 1px solid #3a3a41; background: #141416; }
-.player-sheet-title { font: 800 clamp(1.4rem, 5vw, 2rem) / 1.03 'Barlow Condensed', 'Arial Narrow', sans-serif; overflow-wrap: anywhere; }
+.player-sheet-title { font: 800 clamp(1.4rem, 5vw, 2rem) / 1.03 'Barlow Condensed', 'Arial Narrow', sans-serif; overflow-wrap: anywhere; text-transform: uppercase; }
 .player-sheet-subtitle { margin-top: 4px; color: #bac5df; font-size: .76rem; }
 .player-sheet-close { flex: none; }
 .player-sheet-card { width: min(190px, 65%); margin-inline: auto; }
@@ -927,13 +925,6 @@ button.arena-player-row:hover { background: #232329; border-color: #858581; }
   color: #c5c5ce;
   border-radius: 4px;
 }
-.arena-player-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 37%;
-  transform: scale(1.22);
-}
 .arena-player-identity { min-width: 0; }
 .arena-player-identity strong, .arena-player-identity small { display: block; }
 .arena-player-identity strong { font-size: .81rem; line-height: 1.2; overflow-wrap: anywhere; }
@@ -954,7 +945,6 @@ button.arena-player-row:hover { background: #232329; border-color: #858581; }
   background: #1b1b1d;
 }
 .arena-player-portrait .arena-player-photo { aspect-ratio: .88; border-radius: 5px 5px 0 0; background: #242427; }
-.arena-player-portrait .arena-player-photo img { transform: scale(1.5); transform-origin: 50% 65%; object-position: 50% 42%; }
 .arena-player-portrait .arena-player-identity { display: block; padding: 8px 23px 8px 8px; }
 .arena-player-portrait .arena-player-identity small { color: var(--arena-muted); }
 .arena-player-portrait .arena-player-arrow { position: absolute; right: 5px; bottom: 10px; color: var(--arena-lime); }
@@ -1047,9 +1037,6 @@ button.arena-player-portrait:hover { border-color: var(--arena-lime); }
 .arena-button[aria-pressed="true"] { background: var(--arena-lime); border-color: var(--arena-lime); color: var(--arena-ink); }
 
 @media (min-width: 375px) and (max-width: 599px) {
-  .arena-squad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px; }
-  .arena-squad-grid .arena-player-row { grid-template-columns: 33px minmax(0, 1fr); gap: 6px; padding: 6px; min-height: 54px; }
-  .arena-squad-grid .arena-player-arrow { display: none; }
 }
 
 @media (min-width: 600px) {

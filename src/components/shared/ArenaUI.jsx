@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getOfficialCrest } from '../../features/teams/officialCrests';
 
 export function ClubCrest({ club, className = '', eager = false }) {
   const [failedUrl, setFailedUrl] = useState(null);
   const name = club?.name || club?.team_name;
-  const logo = club?.logo_url;
+  const logo = getOfficialCrest(club?.team_id ?? club?.id) || club?.logo_url;
   return (
     <span className={`arena-crest ${className}`} aria-hidden="true">
       {logo && failedUrl !== logo ? (

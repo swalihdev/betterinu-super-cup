@@ -280,26 +280,38 @@
 .fixture-row:hover { border-color: var(--arena-blue); }
 
 .fixture-row-teams {
+  --fixture-row-crest-size: clamp(25px, 6vw, 39px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(2.75rem, max-content) minmax(0, 1fr);
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  width: min(100%, 27rem);
+  min-width: 0;
+  justify-self: center;
 }
 
 .fixture-row-club {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--fixture-row-crest-size) minmax(0, 1fr);
   align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
   font-size: .76rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.fixture-row-club:first-child { text-align: right; }
-.fixture-row-club:last-child { flex-direction: row-reverse; text-align: left; }
-.fixture-row-club .arena-crest { --crest-size: clamp(25px, 6vw, 39px); }
+.fixture-row-club:last-child {
+  grid-template-columns: minmax(0, 1fr) var(--fixture-row-crest-size);
+  text-align: end;
+}
+.fixture-row-club:last-child strong { grid-area: 1 / 1; }
+.fixture-row-club:last-child .arena-crest { grid-area: 1 / 2; }
+.fixture-row-club .arena-crest {
+  --crest-size: var(--fixture-row-crest-size);
+  grid-template: 100% / 100%;
+}
+.fixture-row-teams > :is(.fixture-row-vs, .fixture-row-score) { text-align: center; }
 .fixture-row-vs { color: var(--arena-blue); font-size: .69rem; font-weight: 800; }
 .fixture-row-score { white-space: nowrap; font: 800 1.4rem/1 var(--fixture-heading); font-variant-numeric: tabular-nums; }
 

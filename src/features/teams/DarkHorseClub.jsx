@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, UserRound } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { ArenaState, ClubCrest } from '../../components/shared/ArenaUI';
 import { isLiveMatch, MatchSummary } from '../../components/shared/MatchSummary';
-import { cloudinaryService } from '../../services/cloudinary/cloudinary.service';
 import { countAssistsByPlayer } from '../../utils/tournamentRules';
 import { getFixtureClubVisuals } from '../matches/fixtureClubVisuals';
 import { compareKickoffs, selectUpcomingFixtures } from '../matches/publicFixtures';
 import { PlayerCard } from '../players/PlayerCard';
+import { isSquadPlayer, SquadGrid } from '../players/SquadGrid';
 import { TacticalPitchView } from './TacticalPitchView';
 import './dark-horse.css';
 
@@ -69,50 +69,17 @@ function Hero({ club, portrait }) {
   );
 }
 
-function PlayerPortrait({ player }) {
-  const [failed, setFailed] = useState(null);
-  const url = cloudinaryService.getOptimizedPortraitUrl(player.photo_url, { width: 400, height: 500 });
-  return (
-    <span className="dh-player-photo" aria-hidden="true">
-      {url && failed !== url ? (
-        <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} />
-      ) : <UserRound size={33} strokeWidth={1.4} />}
-    </span>
-  );
-}
-
-function ClubSquad({ club, squad, supporters, totals, roster, onSelectPlayer }) {
+function ClubSquad({ club, squad, supporters, roster, onSelectPlayer }) {
   return (
     <section className="dh-section" id={sectionId('squad')} aria-labelledby="dh-squad-title">
       <header className="dh-section-heading">
         <h2 id="dh-squad-title">Squad</h2>
         {!roster.isPending && !roster.isError && <span>{squad.length} registered {squad.length === 1 ? 'player' : 'players'}</span>}
       </header>
-      {roster.isPending ? <ArenaState>Loading the squad…</ArenaState> : roster.isError ? (
+      {roster.isPending ? <SquadGrid club={club} loading /> : roster.isError ? (
         <ArenaState error onRetry={roster.refetch}>The squad could not be loaded.</ArenaState>
       ) : squad.length ? (
-        <ul className="dh-squad-grid" role="list">
-          {squad.map((player, index) => {
-            const keeper = player.is_goalkeeper || player.position === 'GK';
-            const captain = player.is_captain === true || player.id === club.captain_player_id || player.id === club.captain_id;
-            const stats = totals?.get(player.id);
-            return (
-              <li key={player.id} className="dh-reveal" style={{ '--dh-reveal-start': `${(index % 5) * 4 + 2}%` }}>
-                <button className="dh-player" type="button" aria-haspopup="dialog" onClick={() => onSelectPlayer(player)}>
-                  <span className="dh-player-visual">
-                    {player.jersey_number != null && <span className="dh-player-number">#{player.jersey_number}</span>}
-                    <PlayerPortrait player={player} />
-                  </span>
-                  <span className="dh-player-info">
-                    <strong>{player.name}</strong>
-                    <span>{keeper ? 'Goalkeeper' : player.position}{captain && ' · Captain'}</span>
-                    {stats && <span>{stats.goals} {stats.goals === 1 ? 'goal' : 'goals'} · {stats.assists} {stats.assists === 1 ? 'assist' : 'assists'}</span>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <SquadGrid club={club} players={squad} onSelectPlayer={onSelectPlayer} />
       ) : <ArenaState>No players have been assigned to this club.</ArenaState>}
       {supporters.length > 0 && (
         <section className="dh-supporters">
@@ -238,7 +205,7 @@ export function DarkHorseClub({ club, roster, standings, matches, events, onSele
   const [active, setActive] = useState('overview');
   const root = useRef(null);
   const members = (roster.data || empty).filter((player) => player.team_id === club.id);
-  const squad = members.filter((player) => !player.is_non_player && player.position !== 'SUP' && Number(player.jersey_number) !== 0);
+  const squad = members.filter(isSquadPlayer);
   const supporters = members.filter((player) => !squad.includes(player));
   const totals = useMemo(() => {
     if (!events.data) return null;
@@ -271,7 +238,7 @@ export function DarkHorseClub({ club, roster, standings, matches, events, onSele
       <Link to="/public#clubs" className="dh-back"><ArrowLeft size={17} aria-hidden="true" /> Back to League</Link>
       <Hero club={brandedClub} portrait={portrait} />
       <ClubSectionNav active={active} onSelect={setActive} />
-      <ClubSquad club={brandedClub} squad={squad} supporters={supporters} roster={roster} totals={totals} onSelectPlayer={onSelectPlayer} />
+      <ClubSquad club={brandedClub} squad={squad} supporters={supporters} roster={roster} onSelectPlayer={onSelectPlayer} />
       <section className="dh-section" id={sectionId('game-plan')} aria-labelledby="dh-game-plan-title">
         <header className="dh-section-heading"><h2 id="dh-game-plan-title">Game Plan</h2><span>5-a-side</span></header>
         {roster.isPending ? <ArenaState>Loading the game plan…</ArenaState> : roster.isError ? (

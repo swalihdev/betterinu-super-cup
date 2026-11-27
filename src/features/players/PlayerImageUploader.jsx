@@ -1,17 +1,17 @@
 import React, { useState, useRef } from 'react';
 import {
   Upload,
-  Image as ImageIcon,
   CheckCircle2,
   Trash2,
 } from 'lucide-react';
 import { cloudinaryService } from '../../services/cloudinary/cloudinary.service';
+import { PlayerPhoto } from './PlayerPhoto';
 
 export function PlayerImageUploader({
   value,
   photoUrl = '',
   onChange,
-  label = 'eFootball Player Card Image (PNG, JPG, WebP)',
+  label = 'Player photo (PNG, JPG, WebP)',
 }) {
   const currentUrl = value !== undefined ? value : photoUrl;
   const fileInputRef = useRef(null);
@@ -34,10 +34,10 @@ export function PlayerImageUploader({
         onProgress: (p) => setProgress(p),
       });
 
-      setUploadStatus('Card image uploaded');
+      setUploadStatus('Photo uploaded');
       onChange(result.url);
     } catch (err) {
-      setError(err.message || 'Card upload failed');
+      setError(err.message || 'Photo upload failed');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -61,19 +61,8 @@ export function PlayerImageUploader({
       </div>
 
       <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[var(--staff-subtle)] border border-[color:var(--staff-line)]">
-        {/* 3:4 Card Thumbnail Preview */}
-        <div className="w-14 h-[74px] rounded-lg bg-[var(--staff-surface)] border border-[color:var(--staff-line)] flex items-center justify-center overflow-hidden shrink-0">
-          {currentUrl ? (
-            <img
-              key={currentUrl}
-              src={cloudinaryService.getOptimizedPortraitUrl(currentUrl)}
-              alt="Player card preview"
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <ImageIcon className="w-5 h-5 text-[color:var(--staff-muted)]/50" />
-          )}
-        </div>
+        <PlayerPhoto source={currentUrl} alt="Player photo preview" small
+          className="w-14 aspect-[4/5] rounded-lg bg-[var(--staff-surface)] border border-[color:var(--staff-line)] shrink-0" />
 
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +71,7 @@ export function PlayerImageUploader({
               type="file"
               accept="image/png,image/jpeg,image/jpg,image/webp,.png,.jpg,.jpeg,.webp"
               onChange={handleFileChange}
-              aria-label="Upload player card image"
+              aria-label="Upload player photo"
               className="hidden"
             />
             <button
@@ -95,8 +84,8 @@ export function PlayerImageUploader({
               {isUploading
                 ? `Uploading ${progress}%`
                 : currentUrl
-                ? 'Change Card'
-                : 'Upload Card'}
+                ? 'Change photo'
+                : 'Upload photo'}
             </button>
 
             {currentUrl && (
@@ -117,8 +106,8 @@ export function PlayerImageUploader({
 
           <input
             type="text"
-            aria-label="Player card image URL"
-            placeholder="Or paste card image URL..."
+            aria-label="Player photo URL"
+            placeholder="Or paste a photo URL"
             value={currentUrl && currentUrl.startsWith('data:') ? '' : currentUrl || ''}
             onChange={(e) => {
               setError('');
@@ -126,6 +115,7 @@ export function PlayerImageUploader({
             }}
             className="w-full bg-[var(--staff-surface)] border border-[color:var(--staff-line)] rounded-lg px-2.5 py-1 text-xs text-[color:var(--staff-ink)] placeholder-[color:var(--staff-muted)] focus:outline-none focus:border-[color:var(--staff-blue)]"
           />
+          <p className="text-xs text-[color:var(--staff-muted)]">Use an original portrait or a transparent cutout for the clearest result.</p>
         </div>
       </div>
 

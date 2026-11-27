@@ -5,10 +5,19 @@ export function compareKickoffs(a, b) {
     (Number.isFinite(bTime) ? bTime : Infinity) || a.match_number - b.match_number;
 }
 
+export function groupScheduledFixtures(matches, cutoff) {
+  const upcoming = [];
+  const awaitingKickoff = [];
+  const scheduled = matches.filter((match) => match.status === 'scheduled').sort(compareKickoffs);
+  for (const match of scheduled) {
+    const group = Date.parse(match.kickoff_time) >= cutoff ? upcoming : awaitingKickoff;
+    group.push(match);
+  }
+  return { upcoming, awaitingKickoff };
+}
+
 export function selectUpcomingFixtures(matches, cutoff) {
-  return matches
-    .filter((match) => match.status === 'scheduled' && Date.parse(match.kickoff_time) >= cutoff)
-    .sort(compareKickoffs);
+  return groupScheduledFixtures(matches, cutoff).upcoming;
 }
 
 export function calculateHeadToHead(matches, homeId, awayId) {

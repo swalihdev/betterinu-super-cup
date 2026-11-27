@@ -33,6 +33,7 @@ import { matchesApi } from '../../services/api/matches.api';
 import { tournamentsApi } from '../../services/api/tournaments.api';
 import { standingsApi } from '../../services/api/standings.api';
 import { authApi } from '../../services/api/auth.api';
+import { formatKickoffInput, parseKickoffInput } from '../../utils/fixtureKickoff';
 
 export function AdminDashboardPage() {
   const location = useLocation();
@@ -415,16 +416,29 @@ export function AdminDashboardPage() {
       setFixtureError('Select two different teams.');
       return;
     }
+    const kickoff = kickoffTime ? parseKickoffInput(kickoffTime) : new Date(Date.now() + 86400000).toISOString();
+    if (!kickoff) {
+      setFixtureError('Enter a valid kickoff date and time.');
+      return;
+    }
     createMatchMutation.mutate({
       match_number: Number(matchNumber) || matches.length + 1,
       home_team_id: hId,
       away_team_id: aId,
       venue: venue.trim() || 'Institute Main Arena',
-      kickoff_time: kickoffTime
-        ? new Date(kickoffTime).toISOString()
-        : new Date(Date.now() + 86400000).toISOString(),
+      kickoff_time: kickoff,
     });
   };
+
+  function handleUpdateFixture(event) {
+    event.preventDefault();
+    const { id, home_score, away_score, status, venue, kickoffInput, kickoff_time } = editingMatch;
+    const updates = { home_score: Number(home_score), away_score: Number(away_score), status, venue };
+    if (kickoffInput !== formatKickoffInput(kickoff_time)) {
+      updates.kickoff_time = parseKickoffInput(kickoffInput);
+    }
+    updateMatchMutation.mutate({ id, updates });
+  }
 
   const filteredPlayers = useMemo(() => {
     return players.filter((p) => {
@@ -837,7 +851,7 @@ export function AdminDashboardPage() {
                 label={
                   isNonPlayerMode
                     ? 'Supporter Photo (Optional — Not Required)'
-                    : 'eFootball Player Card Image (Optional)'
+                    : 'Player photo (optional)'
                 }
               />
 
@@ -1336,7 +1350,7 @@ export function AdminDashboardPage() {
                 </select>
               </div>
               <Input
-                label="Kickoff"
+                label="Kickoff (IST)"
                 type="datetime-local"
                 value={kickoffTime}
                 onChange={(e) => setKickoffTime(e.target.value)}
@@ -1377,7 +1391,10 @@ export function AdminDashboardPage() {
                       <div className="staff-match-preview"><StaffMatchSummary match={m} /></div>
                       <div className="flex flex-wrap justify-end gap-2">
                         <Button variant="secondary" size="sm"
-                          onClick={() => { updateMatchMutation.reset(); setEditingMatch(isEditingThis ? null : { ...m }); }}
+                          onClick={() => {
+                            updateMatchMutation.reset();
+                            setEditingMatch(isEditingThis ? null : { ...m, kickoffInput: formatKickoffInput(m.kickoff_time) });
+                          }}
                         >
                           <Edit3 size={16} aria-hidden="true" /> {isEditingThis ? 'Close' : 'Edit'}
                         </Button>
@@ -1390,21 +1407,24 @@ export function AdminDashboardPage() {
 
                       {isEditingThis && (
                         <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            updateMatchMutation.mutate({
-                              id: m.id,
-                              updates: {
-                                home_score: Number(editingMatch.home_score),
-                                away_score: Number(editingMatch.away_score),
-                                status: editingMatch.status,
-                                venue: editingMatch.venue,
-                              },
-                            });
-                          }}
+                          onSubmit={handleUpdateFixture}
                           className="pt-3 border-t border-[color:var(--staff-line)] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
                         >
-                          {updateMatchMutation.isError && <p role="alert" className="sm:col-span-4 text-sm text-[color:var(--staff-danger)]">The fixture could not be saved. Try again.</p>}
+                          {updateMatchMutation.isError && <p role="alert" className="sm:col-span-4 text-sm text-[color:var(--staff-danger)]">{updateMatchMutation.error?.message || 'The fixture could not be saved.'}</p>}
+                          <div className="sm:col-span-2">
+                            <Input
+                              label="Kickoff (IST)"
+                              id="staff-editingMatch-kickoff"
+                              type="datetime-local"
+                              value={editingMatch.kickoffInput}
+                              onChange={(e) => setEditingMatch({ ...editingMatch, kickoffInput: e.target.value })}
+                              required
+                            />
+                          </div>
+                          <div className="sm:col-span-2">
+                            <Input label="Venue" id="staff-editingMatch-venue" value={editingMatch.venue || ''}
+                              onChange={(e) => setEditingMatch({ ...editingMatch, venue: e.target.value })} />
+                          </div>
                           <Input
                             label={`${m.home_team?.short_code || 'Home'} Score`}
                             type="number"
@@ -1439,6 +1459,7 @@ export function AdminDashboardPage() {
                               <option value="live">Live</option>
                               <option value="half_time">Half-Time</option>
                               <option value="completed">Completed</option>
+                              <option value="cancelled">Cancelled</option>
                             </select>
                           </div>
                           <Button
@@ -1645,7 +1666,7 @@ export function AdminDashboardPage() {
                 label={
                   editIsNonPlayer
                     ? 'Supporter Photo (Optional — Not Required)'
-                    : 'eFootball Player Card Image (Optional)'
+                    : 'Player photo (optional)'
                 }
               />
 

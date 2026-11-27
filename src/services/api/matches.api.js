@@ -95,12 +95,12 @@ export const matchesApi = {
   },
 
   async updateMatch(matchId, updates) {
-    const cleanUpdates = { ...updates, updated_at: new Date().toISOString() };
-    delete cleanUpdates.home_team;
-    delete cleanUpdates.away_team;
-    delete cleanUpdates.referee;
-    delete cleanUpdates.events;
-    delete cleanUpdates.kickoff_time;
+    const { home_team, away_team, referee, events, kickoff_time, ...cleanUpdates } = updates;
+    if (kickoff_time !== undefined && cleanUpdates.scheduled_at === undefined) {
+      if (!Number.isFinite(Date.parse(kickoff_time))) throw new Error('Enter a valid kickoff date and time.');
+      cleanUpdates.scheduled_at = kickoff_time;
+    }
+    cleanUpdates.updated_at = new Date().toISOString();
 
     const { data, error } = await supabase
       .from('matches')

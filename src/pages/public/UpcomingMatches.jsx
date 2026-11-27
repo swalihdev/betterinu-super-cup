@@ -135,7 +135,7 @@ export function UpcomingMatches({ matches }) {
       </ul>
       {isScrollable && (
         <div className="league-fixture-controls">
-          <div role="group" aria-label="Select an upcoming fixture" className="league-fixture-pagination">
+          <div role="group" aria-label="Select a fixture" className="league-fixture-pagination">
             {matches.map((match, index) => (
               <button
                 key={match.id}

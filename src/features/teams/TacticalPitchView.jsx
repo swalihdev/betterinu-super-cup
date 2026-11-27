@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowUp, Layers, UserRound } from 'lucide-react';
+import { ArrowUp, Layers } from 'lucide-react';
 import { ClubCrest } from '../../components/shared/ArenaUI';
 import { TACTICAL_FORMATIONS, mapSquadToFormationSlots } from '../../utils/tournamentRules';
-import { cloudinaryService } from '../../services/cloudinary/cloudinary.service';
+import { PlayerPhoto } from '../players/PlayerPhoto';
 import '../../arena.css';
 
 function PitchMarks() {
@@ -21,13 +21,11 @@ function PitchMarks() {
 }
 
 function PitchPlayer({ player, role, onSelect, active, children }) {
-  const [failedUrl, setFailedUrl] = useState(null);
-  const photo = cloudinaryService.getOptimizedPortraitUrl(player.photo_url);
   return (
     <button type="button" className="game-plan-player" onClick={onSelect} aria-pressed={active} aria-haspopup="dialog">
       <span className="sr-only">Inspect player </span>
       <span className="game-plan-portrait" aria-hidden="true">
-        {photo && photo !== failedUrl ? <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setFailedUrl(photo)} /> : <UserRound size={19} />}
+        <PlayerPhoto source={player.photo_url} className="game-plan-player-photo" small />
         {player.jersey_number != null && <span className="game-plan-number">#{player.jersey_number}</span>}
       </span>
       <span className="game-plan-player-name">{player.name}</span>
@@ -37,10 +35,10 @@ function PitchPlayer({ player, role, onSelect, active, children }) {
   );
 }
 
-export function TacticalPitchView({ team, players = [], initialFormation = '1-2-1', onSelectPlayer }) {
-  const [formationKey, setFormationKey] = useState(TACTICAL_FORMATIONS[initialFormation] ? initialFormation : '1-2-1');
+export function TacticalPitchView({ team, players = [], initialFormation = '1-2-1', formations = TACTICAL_FORMATIONS, onSelectPlayer }) {
+  const [formationKey, setFormationKey] = useState(initialFormation);
   const [activeId, setActiveId] = useState(null);
-  const { formation, slots } = mapSquadToFormationSlots(players, formationKey);
+  const { formation, slots } = mapSquadToFormationSlots(players, formationKey, formations);
   const squad = players.filter((player) => !player.is_non_player && player.position !== 'SUP' && Number(player.jersey_number) !== 0);
   const keeperCount = squad.filter((player) => player.is_goalkeeper || player.position === 'GK').length;
   const starters = slots.map((slot) => slot.player).filter(Boolean);
@@ -59,8 +57,8 @@ export function TacticalPitchView({ team, players = [], initialFormation = '1-2-
           <div className="game-plan-heading"><ClubCrest club={team} /><div><h3>Game Plan</h3><p>{team?.name || 'Assigned squad'} · 5-a-side</p></div></div>
           <div className="game-plan-control-heading"><Layers size={16} /> Formation</div>
           <div className="game-plan-formations" role="group" aria-label="Formation">
-            {Object.values(TACTICAL_FORMATIONS).map((option) => (
-              <button type="button" key={option.id} aria-pressed={option.id === formationKey} title={option.name} onClick={() => setFormationKey(option.id)}>{option.id}</button>
+            {Object.values(formations).map((option) => (
+              <button type="button" key={option.id} aria-pressed={option.id === formation.id} title={option.name} onClick={() => setFormationKey(option.id)}>{option.id}</button>
             ))}
           </div>
           <div className="game-plan-formation-description" aria-live="polite">

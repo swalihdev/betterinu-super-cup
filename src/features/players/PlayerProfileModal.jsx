@@ -5,11 +5,6 @@ import { ModalDialog } from '../../components/ui/ModalDialog';
 import '../../arena.css';
 import { calculatePlayerProfileMetrics } from '../../utils/tournamentRules';
 
-/**
- * Clean, Mobile-First Player & Team Supporter Card Popup Modal.
- * Displays the uploaded eFootball Player Card or Team Supporter Card along with team assignment
- * and either a 4-metric tournament stat strip (for players) or supporter details (for non-players).
- */
 export function PlayerProfileModal({
   player,
   team,
@@ -59,14 +54,7 @@ export function PlayerProfileModal({
         {/* Body: Card + Stats or Supporter Details */}
         <div className="p-4 space-y-4">
           <div className="player-sheet-card">
-            <PlayerCard
-              player={player}
-              team={resolvedTeam}
-              stats={stats}
-              matchEvents={matchEvents}
-              teamMatches={teamMatches}
-              variant="full"
-            />
+            <PlayerCard player={player} team={resolvedTeam} variant="media" />
           </div>
 
           {isNonPlayer ? (

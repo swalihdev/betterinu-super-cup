@@ -28,6 +28,18 @@
 
 .league-public-brand { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding-block: 7px; }
 .league-public-brand img { width: 86px; height: auto; }
+.league-public-header-start { display: flex; align-items: center; gap: 12px; }
+.league-public-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  color: var(--public-blue);
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.league-public-back:hover { text-decoration: underline; }
 .league-public-header-actions { display: flex; align-items: center; gap: 3px; }
 .league-public-season { white-space: nowrap; color: var(--public-muted); font-size: .75rem; font-weight: 600; }
 .league-public-season strong { color: var(--public-blue); font-weight: 800; }
@@ -134,6 +146,12 @@
   .arena-public-shell:not(.arena-home-layout, :has(.arena-draft-big)) {
     padding-block-end: calc(var(--league-nav-height) + env(safe-area-inset-bottom));
   }
+}
+
+@media (max-width: 560px) {
+  .league-public-header-start:has(.league-public-back) { gap: 8px; }
+  .league-public-header-start:has(.league-public-back) .league-public-brand img { width: 64px; }
+  .league-public-header-inner:has(.league-public-back) .league-public-season { display: none; }
 }
 
 @media (min-width: 1000px) {

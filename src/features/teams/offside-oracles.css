@@ -1,0 +1,293 @@
+.arena-public-shell:has(.offside-oracles) {
+  background: #101010;
+}
+
+.arena-public-shell:has(.offside-oracles) > .arena-content {
+  width: min(100%, 1120px);
+  padding-block: clamp(12px, 2vw, 24px) 12px;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+.offside-oracles {
+  --oracles-black: #101010;
+  --oracles-gold: #c69a42;
+  --oracles-ivory: #f3ebdd;
+  --oracles-surface: #191919;
+  --oracles-muted: #b6b0a5;
+  --oracles-line: #c69a4230;
+  --oracles-contours: repeating-radial-gradient(ellipse at 90% 135%,
+    transparent 0 11px, #c69a421c 12px 13px, transparent 14px 22px);
+  --arena-focus: var(--oracles-gold);
+  --arena-text: var(--oracles-ivory);
+  --arena-muted: var(--oracles-muted);
+  --arena-line: var(--oracles-line);
+  --arena-surface: var(--oracles-surface);
+  --arena-lime: var(--oracles-gold);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  color: var(--oracles-ivory);
+}
+
+.offside-oracles .oracles-hero {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: clamp(280px, 49vw, 350px);
+  overflow: clip;
+  border: 1px solid var(--oracles-line);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 74% 38%, #3b2e19, #171511 67%, #101010);
+}
+
+.offside-oracles .oracles-hero::before,
+.offside-oracles .oracles-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.offside-oracles .oracles-hero::before {
+  background: var(--oracles-contours);
+  mask-image: linear-gradient(108deg, #000, #0008 58%, transparent 82%);
+  animation: oracles-reveal 450ms ease both;
+}
+
+.offside-oracles .oracles-hero::after {
+  background: linear-gradient(0deg, #101010 0, #101010aa 23%, transparent 67%),
+    linear-gradient(90deg, #101010e6 0, #10101040 53%, transparent 80%);
+}
+
+.offside-oracles .oracles-hero-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(74%, 540px);
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  mask-image: linear-gradient(90deg, transparent, #000 27%);
+  animation: oracles-reveal 400ms ease both;
+}
+
+.offside-oracles .oracles-hero-copy {
+  z-index: 1;
+  padding: clamp(16px, 4.5vw, 48px);
+  animation: oracles-reveal 320ms ease-out both;
+}
+
+.offside-oracles .oracles-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.offside-oracles .arena-crest:has(img) { background: transparent; border: 0; }
+.offside-oracles .arena-crest img { padding: 0; }
+.offside-oracles .oracles-brand .arena-crest { width: 44px; height: 44px; }
+.offside-oracles .oracles-brand strong,
+.offside-oracles .oracles-brand span { display: block; }
+.offside-oracles .oracles-brand strong { font-size: .74rem; font-weight: 750; text-transform: uppercase; letter-spacing: .09em; }
+.offside-oracles .oracles-brand div > span { margin-top: 2px; color: var(--oracles-muted); font-size: .7rem; }
+
+.offside-oracles h1,
+.offside-oracles h2 {
+  color: var(--oracles-gold);
+  font-family: var(--arena-heading);
+  font-weight: 800;
+  line-height: .96;
+  text-transform: uppercase;
+}
+
+.offside-oracles h1 { font-size: clamp(2.65rem, 8.5vw, 6.6rem); }
+.offside-oracles h2 { font-size: clamp(1.65rem, 3.3vw, 2.05rem); }
+.offside-oracles .oracles-hero-copy p { margin-top: 8px; font-size: clamp(.72rem, 2.4vw, .96rem); font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+
+.offside-oracles .oracles-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: clip;
+  border: 1px solid var(--oracles-line);
+  border-radius: 8px;
+  background: var(--oracles-surface);
+}
+
+.offside-oracles .oracles-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 4px 2px;
+  color: var(--oracles-muted);
+  font-size: clamp(.68rem, 2.8vw, .86rem);
+  font-weight: 700;
+  transition: color 180ms, background-color 180ms;
+}
+
+.offside-oracles .oracles-tabs button::after {
+  content: '';
+  position: absolute;
+  inset: auto 12% 0;
+  height: 2px;
+  background: var(--oracles-gold);
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+
+.offside-oracles .oracles-tabs button:is(:hover, [aria-selected='true']) { color: var(--oracles-gold); background: #c69a4210; }
+.offside-oracles .oracles-tabs button[aria-selected='true']::after { transform: scaleX(1); }
+.offside-oracles .oracles-tabs button:focus-visible { outline-offset: -4px; }
+.offside-oracles .oracles-tabs svg { flex: 0 0 auto; width: clamp(13px, 3.8vw, 17px); }
+
+.offside-oracles .oracles-panel:not([hidden]) { min-width: 0; animation: oracles-reveal 180ms ease-out both; }
+.offside-oracles .oracles-overview,
+.offside-oracles .oracles-stack { display: grid; min-width: 0; gap: 12px; }
+.offside-oracles .oracles-surface {
+  padding: clamp(14px, 2.8vw, 24px);
+  border: 1px solid var(--oracles-line);
+  border-radius: 9px;
+  background: var(--oracles-surface);
+}
+
+.offside-oracles .oracles-surface p { margin-top: 8px; color: var(--oracles-muted); font-size: .86rem; line-height: 1.55; }
+.offside-oracles .oracles-values,
+.offside-oracles .oracles-stats,
+.offside-oracles .oracles-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.offside-oracles .oracles-values li { padding: 4px 7px; border: 1px solid var(--oracles-line); border-radius: 4px; font-size: .7rem; }
+.offside-oracles .oracles-stats { gap: 8px; }
+.offside-oracles .oracles-stats div { flex: 1; min-width: 62px; padding: 7px 9px; border-top: 1px solid var(--oracles-line); }
+.offside-oracles .oracles-stats dt { color: var(--oracles-muted); font-size: .72rem; }
+.offside-oracles .oracles-stats dd { color: var(--oracles-gold); font: 800 1.65rem/1 var(--arena-heading); font-variant-numeric: tabular-nums; }
+
+.offside-oracles :is(.oracles-actions, .oracles-choices, .oracles-gallery-controls, .oracles-kit) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 5px 9px;
+  border: 1px solid var(--oracles-line);
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  transition: background-color 180ms, border-color 180ms;
+}
+
+.offside-oracles :is(.oracles-actions, .oracles-choices, .oracles-gallery-controls, .oracles-kit) button:hover { border-color: var(--oracles-gold); }
+.offside-oracles .oracles-actions .oracles-primary,
+.offside-oracles .oracles-choices button[aria-pressed='true'] { background: var(--oracles-gold); color: var(--oracles-black); }
+.offside-oracles .oracles-identity { margin-top: 12px; border-top: 1px solid var(--oracles-line); }
+.offside-oracles .oracles-identity summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--oracles-gold);
+  font-size: .83rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.offside-oracles .oracles-identity summary::-webkit-details-marker { display: none; }
+.offside-oracles .oracles-identity[open] summary svg { transform: rotate(180deg); }
+.offside-oracles .oracles-identity > div { display: flex; align-items: flex-start; gap: 10px; }
+.offside-oracles .oracles-identity dl { display: grid; gap: 5px; font-size: .76rem; }
+.offside-oracles .oracles-identity dl div { display: flex; flex-wrap: wrap; gap: 2px 5px; }
+.offside-oracles .oracles-identity dt { font-weight: 750; }
+.offside-oracles .oracles-identity dd { color: var(--oracles-muted); }
+
+.offside-oracles .oracles-gallery { min-width: 0; }
+.offside-oracles .oracles-gallery-frame {
+  display: grid;
+  place-items: center;
+  height: clamp(160px, 45vw, 235px);
+  margin-top: 11px;
+  overflow: clip;
+  border-radius: 6px;
+  background: var(--oracles-contours), #14120e;
+  touch-action: pan-y;
+}
+.offside-oracles .oracles-gallery-frame img { width: 100%; height: 100%; min-height: 0; object-fit: contain; animation: oracles-reveal 220ms ease both; }
+.offside-oracles .oracles-gallery-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.offside-oracles .oracles-gallery-controls span { color: var(--oracles-muted); font-size: .72rem; }
+.offside-oracles .oracles-gallery-controls .oracles-enlarge { margin-inline-start: auto; }
+
+.offside-oracles .oracles-lightbox {
+  inset: 0;
+  margin: auto;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  padding: 0;
+  border: 1px solid var(--oracles-line);
+  border-radius: 9px;
+  background: var(--oracles-black);
+  color: var(--oracles-ivory);
+}
+.offside-oracles .oracles-lightbox::backdrop { background: #000c; }
+.offside-oracles .oracles-lightbox figure { position: relative; padding: 10px; }
+.offside-oracles .oracles-lightbox img { width: auto; max-width: min(680px, 100%); max-height: 76dvh; margin-inline: auto; object-fit: contain; }
+.offside-oracles .oracles-lightbox figcaption { padding: 8px 4px 2px; font-size: .83rem; }
+.offside-oracles .oracles-lightbox button { position: absolute; inset: 12px 12px auto auto; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--oracles-line); border-radius: 6px; background: #101010e6; }
+
+.offside-oracles .oracles-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.offside-oracles .oracles-note { color: var(--oracles-muted); font-size: .79rem; line-height: 1.5; }
+.offside-oracles .game-plan { --pitch-base: #191919; --pitch-line: #c69a424d; --pitch-muted: #b6b0a5; --pitch-text: #f3ebdd; }
+.offside-oracles .game-plan-board { background: #14120e; }
+.offside-oracles .game-plan-pitch { border-color: #c69a4260; background: repeating-linear-gradient(0deg, #272217 0 10%, #2d2618 10% 20%); }
+.offside-oracles .game-plan-lines { color: #f3ebdd8c; }
+.offside-oracles :is(.game-plan-formations button, .game-plan-portrait, .game-plan-vacancy) { border-color: var(--oracles-line); background: #211d15; color: var(--oracles-ivory); }
+.offside-oracles :is(.game-plan-formations button[aria-pressed='true'], .game-plan-number) { border-color: var(--oracles-gold); background: var(--oracles-gold); color: var(--oracles-black); }
+.offside-oracles :is(.game-plan-player[aria-pressed='true'], .game-plan-player:hover) .game-plan-portrait { border-color: var(--oracles-gold); }
+.offside-oracles .game-plan-player-name { white-space: normal; overflow-wrap: anywhere; }
+.offside-oracles :is(.game-plan-player[aria-pressed='true'] .game-plan-player-name, .game-plan-reserves h4 span) { color: var(--oracles-gold); }
+
+.offside-oracles .oracles-kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(6px, 2vw, 16px); }
+.offside-oracles .oracles-kit > div { grid-area: 1 / 1 / 2 / -1; touch-action: pan-y; }
+.offside-oracles .oracles-kit > button:first-child { justify-self: end; }
+.offside-oracles .oracles-kit > button:last-child { justify-self: start; }
+.offside-oracles .oracles-kit-details { display: grid; gap: 12px; align-items: center; animation: oracles-reveal 220ms ease-out both; }
+.offside-oracles .oracles-kit-details img {
+  width: 100%;
+  height: clamp(170px, 36vw, 250px);
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--oracles-contours), #14120e;
+}
+.offside-oracles .oracles-enlarge-kit { margin-top: 10px; }
+.offside-oracles .oracles-swatches { display: flex; gap: 6px; margin-top: 10px; }
+.offside-oracles .oracles-swatches li { width: 22px; height: 22px; border: 1px solid #f3ebdd5c; border-radius: 50%; }
+.offside-oracles .oracles-kit p.oracles-note { font-size: .75rem; }
+.offside-oracles .oracles-matches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.offside-oracles .oracles-matches .arena-match-card { min-width: 0; }
+.offside-oracles .oracles-matches .arena-match-card:hover { border-color: var(--oracles-gold); background: #211d15; }
+.offside-oracles .oracles-matches .arena-score { color: var(--oracles-gold); }
+
+@media (min-width: 640px) {
+  .offside-oracles .oracles-hero { align-items: center; }
+  .offside-oracles .oracles-hero-photo { width: 62%; }
+  .offside-oracles .oracles-overview { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .offside-oracles .oracles-kit { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .offside-oracles .oracles-kit > div { grid-area: auto; }
+  .offside-oracles .oracles-kit-details:has(img) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 999px) {
+  .offside-oracles :is(a, button, summary, [tabindex]) {
+    scroll-margin-block-end: calc(var(--league-nav-height) + env(safe-area-inset-bottom) + 8px);
+  }
+}
+
+@keyframes oracles-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offside-oracles *, .offside-oracles *::before, .offside-oracles *::after { animation: none !important; transition: none !important; }
+}

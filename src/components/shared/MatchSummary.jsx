@@ -1,5 +1,6 @@
 import React from 'react';
 import { ChevronRight, MapPin } from 'lucide-react';
+import { LEAGUE_TIME_ZONE } from '../../utils/fixtureKickoff';
 import { ClubCrest } from './ArenaUI';
 
 const matchStatus = {
@@ -20,7 +21,7 @@ export function formatKickoff(value) {
   if (!value || Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat('en-IN', {
     day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
-    timeZone: 'Asia/Kolkata', timeZoneName: 'short',
+    timeZone: LEAGUE_TIME_ZONE, timeZoneName: 'short',
   }).format(date);
 }
 

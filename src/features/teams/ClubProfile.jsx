@@ -4,12 +4,13 @@ import { ArrowRight } from 'lucide-react';
 import { ClubCrest, FormIndicator } from '../../components/shared/ArenaUI';
 import { isLiveMatch, MatchSummary } from '../../components/shared/MatchSummary';
 import { PlayerCard } from '../players/PlayerCard';
+import { isSquadPlayer, SquadGrid } from '../players/SquadGrid';
 import { TacticalPitchView } from './TacticalPitchView';
 import { calculateTeamFormAndStats } from '../../utils/tournamentRules';
 
 const sections = ['Overview', 'Squad', 'Game Plan', 'Results', 'Statistics'];
 
-export function ClubProfile({ club, players, standings, matches, matchState, onSelectPlayer, dedicated = false }) {
+export function ClubProfile({ club, players, standings, matches, matchState, rosterLoading = false, onSelectPlayer, dedicated = false }) {
   const [section, setSection] = useState(dedicated ? 'Squad' : 'Overview');
   const contentRef = useRef(null);
   const ClubHeading = dedicated ? 'h1' : 'h2';
@@ -21,7 +22,8 @@ export function ClubProfile({ club, players, standings, matches, matchState, onS
   }
 
   const roster = players.filter((player) => player.team_id === club.id);
-  const squad = roster.filter((player) => !player.is_non_player && player.position !== 'SUP' && Number(player.jersey_number) !== 0);
+  const squad = roster.filter(isSquadPlayer);
+  const supporters = roster.filter((player) => !squad.includes(player));
   const teamMatches = matches.filter((match) => match.home_team_id === club.id || match.away_team_id === club.id);
   const standingIndex = standings.findIndex((row) => row.team_id === club.id);
   const standing = standings[standingIndex];
@@ -72,7 +74,18 @@ export function ClubProfile({ club, players, standings, matches, matchState, onS
         )}
         {section === 'Squad' && <section className="arena-panel">
           <div className="arena-panel-head"><DetailHeading className="arena-section-title">Club roster</DetailHeading></div>
-          {roster.length ? <div className="arena-player-grid arena-squad-grid arena-pool">{roster.map((player) => <PlayerCard key={player.id} player={player} team={club} variant="row" showTeam={!dedicated} onSelect={onSelectPlayer} />)}</div> : <p className="arena-club-overview-text">No players have been assigned to this club.</p>}
+          <div className="player-squad-body">
+            {rosterLoading || squad.length ? (
+              <SquadGrid club={club} players={squad} loading={rosterLoading} onSelectPlayer={onSelectPlayer} />
+            ) : <p className="arena-club-overview-text">No players have been assigned to this club.</p>}
+            {supporters.length > 0 && (
+              <section className="player-squad-supporters">
+                <h3>Club supporters</h3>
+                <div className="arena-player-grid">{supporters.map((player) => <PlayerCard key={player.id} player={player}
+                  team={club} variant="row" showTeam={!dedicated} onSelect={onSelectPlayer} />)}</div>
+              </section>
+            )}
+          </div>
         </section>}
         {section === 'Game Plan' && <TacticalPitchView team={club} players={squad} onSelectPlayer={onSelectPlayer} />}
         {section === 'Results' && (recentMatches.length ? (

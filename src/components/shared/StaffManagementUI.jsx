@@ -1,12 +1,11 @@
 import React from 'react';
-import { UserRound } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { ClubCrest } from './ArenaUI';
 import { MatchSummary } from './MatchSummary';
 import { officialCrests } from '../../features/teams/officialCrests';
-import { cloudinaryService } from '../../services/cloudinary/cloudinary.service';
+import { PlayerPhoto } from '../../features/players/PlayerPhoto';
 
 export function StaffButton({ variant = 'primary', ...props }) {
   return <Button variant={variant} data-staff-button={variant} {...props} />;
@@ -33,11 +32,5 @@ export function StaffMatchSummary({ match }) {
 }
 
 export function StaffPlayerAvatar({ player }) {
-  const source = cloudinaryService.getOptimizedPortraitUrl(player.photo_url);
-  const [failedSource, setFailedSource] = React.useState(null);
-  return (
-    <span className="staff-player-avatar" aria-hidden="true">
-      {source && source !== failedSource ? <img src={source} alt="" loading="lazy" onError={() => setFailedSource(source)} /> : <UserRound size={18} />}
-    </span>
-  );
+  return <PlayerPhoto source={player.photo_url} className="staff-player-avatar" small />;
 }
